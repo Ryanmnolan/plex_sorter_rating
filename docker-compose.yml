@@ -1,0 +1,28 @@
+version: "3.8"
+services:
+  plex-rating-sorter:
+    build: .
+    container_name: plex-rating-sorter
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      - PLEX_URL=http://192.168.1.X:32400
+      - PLEX_TOKEN=your_plex_token_here
+      - TMDB_API_KEY=your_tmdb_api_key
+      - OMDB_API_KEY=your_omdb_api_key
+      - MOVIE_LIBRARY_PATH=/media/movies
+      - TV_LIBRARY_PATH=/media/tv
+      - DEST_MOVIE_PATH=/sorted/movies
+      - DEST_TV_PATH=/sorted/tv
+      - DRY_RUN=true
+      - DB_PATH=/data/app.db
+    volumes:
+      # Left side = actual Unraid share path, right side = path inside container.
+      # These RIGHT-side paths must match what Plex itself sees for that library
+      # (check Plex's library settings), or relative-path matching will break.
+      - /mnt/user/data/media/movies:/media/movies
+      - /mnt/user/data/media/tv:/media/tv
+      - /mnt/user/data/media/sorted:/sorted
+      # Persists the activity log / dashboard history across restarts
+      - /mnt/user/appdata/plex-rating-sorter/data:/data
